@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Batcomputer: Homework Mission</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ws: {
+                            bg: '#050508',
+                            panel: '#111116',
+                            batYellow: '#facc15',
+                            bloodRed: '#ef4444'
+                        }
+                    },
+                    fontFamily: {
+                        epic: ['Oswald', 'sans-serif'],
+                        tech: ['Rajdhani', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #050508;
+            color: #f8fafc;
+            font-family: 'Rajdhani', sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Rain */
+        .rain {
+            position: absolute; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
+            background: transparent url('https://cdn.pixabay.com/photo/2013/02/21/19/14/rain-84648_1280.png') repeat;
+            animation: rain 0.3s linear infinite; opacity: 0.1;
+        }
+        @keyframes rain { 0% {background-position: 0px 0px;} 100% {background-position: 20px 100vh;} }
+
+        #mobile-container {
+            width: 100%; max-width: 400px; height: 100vh; max-height: 850px;
+            background-color: #050508; position: relative; overflow: hidden;
+            display: flex; flex-direction: column;
+            box-shadow: 0 0 50px rgba(250, 204, 21, 0.1); border: 1px solid rgba(250, 204, 21, 0.2);
+        }
+        @media (max-width: 400px) { #mobile-container { border: none; box-shadow: none; height: 100vh; max-height: none; } }
+
+        .btn-option {
+            background: #111116; border: 1px solid #334155; color: #f8fafc;
+            font-family: 'Oswald', sans-serif; font-weight: 700; text-transform: uppercase;
+            padding: 1.25rem 1rem; border-radius: 4px; width: 100%; text-align: left;
+            transition: all 0.2s; margin-bottom: 0.75rem; letter-spacing: 0.05em;
+        }
+        .btn-option:active { transform: scale(0.98); }
+        .btn-option:hover:not(.disabled) { border-color: #facc15; }
+        .btn-option.correct { background: rgba(250, 204, 21, 0.1); border-color: #facc15; color: #facc15; }
+        .btn-option.wrong { background: rgba(239, 68, 68, 0.1); border-color: #ef4444; color: #ef4444; }
+        .btn-option.disabled { pointer-events: none; opacity: 0.7; }
+
+        .fade-in { animation: fadeIn 0.3s ease-in forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+        .praise-toast {
+            position: absolute; top: 15%; left: 50%; transform: translate(-50%, 0);
+            background: #facc15; color: #050508; font-family: 'Oswald', sans-serif; font-weight: 700;
+            padding: 0.5rem 1.5rem; border-radius: 4px; font-size: 1.2rem; letter-spacing: 0.1em;
+            box-shadow: 0 5px 20px rgba(250, 204, 21, 0.4); opacity: 0; pointer-events: none; z-index: 100;
+        }
+        .toast-anim { animation: toastUp 1.5s ease-out forwards; }
+        @keyframes toastUp {
+            0% { transform: translate(-50%, 20px) scale(0.8); opacity: 0; }
+            20% { transform: translate(-50%, 0) scale(1.1); opacity: 1; }
+            80% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -20px) scale(0.8); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="rain"></div>
+    <div id="mobile-container">
+        
+        <header class="bg-ws-panel border-b border-gray-800 p-4 flex justify-between items-center z-10 shrink-0 shadow-lg">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl drop-shadow-[0_0_5px_#facc15]">🦇</span>
+                <div class="flex flex-col">
+                    <span class="text-[9px] text-gray-400 font-tech tracking-widest uppercase font-bold">Batcomputer</span>
+                    <span class="text-white font-epic text-sm font-bold tracking-widest uppercase">Detective Test</span>
+                </div>
+            </div>
+            <span class="text-ws-batYellow font-tech font-bold text-xs border border-ws-batYellow/30 bg-ws-batYellow/10 px-3 py-1 rounded tracking-widest">A2</span>
+        </header>
+
+        <div id="start-screen" class="flex-1 flex flex-col items-center justify-center p-6 text-center z-10">
+            <!-- LEGO Image Applied -->
+            <img src="https://image.api.playstation.com/vulcan/ap/rnd/202511/1118/f4e6951f2326e94a5f5d4bd4d54979f5421d6e34327849f2.jpg" alt="Batman" class="w-full rounded border border-gray-700 mb-8 shadow-xl object-cover">
+            <h1 class="text-3xl font-epic font-bold text-white mb-2 tracking-widest uppercase">Patrol Ready</h1>
+            <p class="text-gray-400 font-tech text-lg mb-8">Pass the 15-question evaluation on Imperatives and Crime Vocabulary.</p>
+            <button onclick="startQuiz()" class="w-full bg-ws-batYellow text-black font-epic font-bold text-xl py-4 rounded uppercase tracking-widest hover:bg-white transition-colors">Start Patrol</button>
+        </div>
+
+        <div id="quiz-screen" class="hidden flex-1 flex flex-col p-6 z-10 overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <span class="font-tech text-xs text-gray-500 uppercase tracking-widest font-bold">Case <span id="q-num" class="text-white">1</span>/15</span>
+                <span class="font-tech text-xs text-gray-500 uppercase tracking-widest font-bold">Clues: <span id="score-text" class="text-ws-batYellow">0</span></span>
+            </div>
+
+            <div id="question-container" class="flex-1 flex flex-col fade-in">
+                <p id="q-text" class="text-2xl font-bold text-white mb-8 font-epic bg-ws-panel p-5 rounded border border-gray-800 shadow-inner"></p>
+                <div id="options-container" class="flex flex-col"></div>
+            </div>
+
+            <button id="next-btn" onclick="nextQuestion()" class="hidden w-full mt-6 bg-ws-panel border border-ws-batYellow text-ws-batYellow font-epic font-bold text-lg py-4 rounded uppercase tracking-widest hover:bg-ws-batYellow hover:text-black transition-colors">Next Case ▸</button>
+        </div>
+
+        <div id="end-screen" class="hidden flex-1 flex flex-col items-center justify-center p-6 text-center z-10">
+            <span class="text-7xl mb-6 drop-shadow-[0_0_15px_#facc15]">🔦</span>
+            <h1 class="text-3xl font-epic font-bold text-white mb-2 uppercase tracking-widest">Patrol Complete</h1>
+            <p class="text-gray-400 font-tech text-lg mb-8">Final Detective Score:</p>
+            <div class="text-6xl font-epic font-bold text-ws-batYellow mb-10 bg-ws-panel border border-gray-800 p-8 rounded shadow-lg">
+                <span id="final-score">0</span><span class="text-2xl text-gray-600">/15</span>
+            </div>
+            <button onclick="location.reload()" class="w-full bg-transparent border border-gray-600 text-gray-400 font-epic font-bold text-lg py-4 rounded uppercase tracking-widest hover:border-white hover:text-white transition-colors">Return to Batcave</button>
+        </div>
+
+        <div id="praise-toast" class="praise-toast">CLUE FOUND</div>
+
+        <div class="h-1.5 w-full bg-gray-900 shrink-0 border-t border-gray-800">
+            <div id="progress-bar" class="h-full bg-ws-batYellow w-0 transition-all duration-300"></div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "________ over the purse!", options: ["Hand", "Handing", "Hands"], answer: 0 },
+            { q: "________ move! The police are here.", options: ["Not", "No", "Don't"], answer: 2 },
+            { q: "________ ready, Gotham!", options: ["Get", "Getting", "To get"], answer: 0 },
+            { q: "The thief took her bag. He stole her ________.", options: ["bat", "purse", "car"], answer: 1 },
+            { q: "________ up! I am trying to sleep.", options: ["Shutting", "Shut", "Shuts"], answer: 1 },
+            { q: "________ the pearls! They are mine.", options: ["Give me", "Giving", "To give"], answer: 0 },
+            { q: "________ touch that!", options: ["Don't", "Doesn't", "Not"], answer: 0 },
+            { q: "Look! There is a ________ in the sky.", options: ["purse", "pearl", "bat"], answer: 2 },
+            { q: "________ out of here!", options: ["Get", "Getting", "Gets"], answer: 0 },
+            { q: "She wears a beautiful necklace of ________.", options: ["purses", "bats", "pearls"], answer: 2 },
+            { q: "________ to me very carefully.", options: ["Listen", "Listening", "Listens"], answer: 0 },
+            { q: "Please, ________ me the money.", options: ["show", "showing", "shows"], answer: 0 },
+            { q: "Batman ________ alone.", options: ["work", "works", "working"], answer: 1 },
+            { q: "________ run! I can see you.", options: ["No", "Don't", "Not"], answer: 1 },
+            { q: "I ________ you to a kiss from a rose.", options: ["compares", "compare", "comparing"], answer: 1 }
+        ];
+
+        let currentQ = 0; let score = 0;
+        const praises = ["CLUE FOUND", "GOOD WORK", "NICE JOB", "DETECTIVE SKILL"];
+
+        function startQuiz() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden', 'flex');
+            document.getElementById('quiz-screen').classList.add('flex');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const qData = questions[currentQ];
+            document.getElementById('q-num').innerText = currentQ + 1;
+            document.getElementById('options-container').innerHTML = '';
+            
+            qData.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-option'; btn.innerText = opt;
+                btn.onclick = () => checkAnswer(btn, index);
+                document.getElementById('options-container').appendChild(btn);
+            });
+
+            document.getElementById('next-btn').classList.add('hidden');
+            const qc = document.getElementById('question-container');
+            qc.classList.remove('fade-in'); void qc.offsetWidth; qc.classList.add('fade-in');
+            
+            // Format question display
+            document.getElementById('q-text').innerHTML = `"${qData.q}"`;
+            updateProgress();
+        }
+
+        function checkAnswer(btn, selectedIndex) {
+            const qData = questions[currentQ];
+            document.querySelectorAll('.btn-option').forEach(b => b.classList.add('disabled'));
+
+            if (selectedIndex === qData.answer) {
+                btn.classList.add('correct'); score++;
+                document.getElementById('score-text').innerText = score;
+                showPraise();
+            } else {
+                btn.classList.add('wrong');
+                document.querySelectorAll('.btn-option')[qData.answer].classList.add('correct'); 
+            }
+
+            const blankedText = qData.q.replace('________', `<span class="${selectedIndex === qData.answer ? 'text-ws-batYellow' : 'text-ws-bloodRed'} underline underline-offset-4">${qData.options[qData.answer]}</span>`);
+            document.getElementById('q-text').innerHTML = `"${blankedText}"`;
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQ++;
+            if (currentQ < questions.length) loadQuestion();
+            else endQuiz();
+        }
+
+        function endQuiz() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('flex');
+            document.getElementById('end-screen').classList.remove('hidden');
+            document.getElementById('end-screen').classList.add('flex');
+            document.getElementById('final-score').innerText = score;
+            if(score < 8) document.getElementById('final-score').classList.replace('text-ws-batYellow', 'text-ws-bloodRed');
+            document.getElementById('progress-bar').style.width = '100%';
+        }
+
+        function updateProgress() { document.getElementById('progress-bar').style.width = `${(currentQ / questions.length) * 100}%`; }
+        function showPraise() {
+            const toast = document.getElementById('praise-toast');
+            toast.innerText = praises[Math.floor(Math.random() * praises.length)];
+            toast.classList.remove('toast-anim'); void toast.offsetWidth; toast.classList.add('toast-anim');
+        }
+    </script>
+</body>
+</html>
